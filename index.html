@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>계산기</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: #1c1c1e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .wrapper {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .calculator {
+      background-color: #1c1c1e;
+      border-radius: 20px;
+      padding: 20px;
+      width: 320px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .display {
+      text-align: right;
+      padding: 10px 10px 20px;
+    }
+
+    .display .expression {
+      font-size: 1rem;
+      color: #888;
+      min-height: 24px;
+      margin-bottom: 6px;
+    }
+
+    .display .result {
+      font-size: 3rem;
+      color: #fff;
+      font-weight: 300;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 50%;
+      width: 68px;
+      height: 68px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: opacity 0.1s;
+    }
+
+    button:active { opacity: 0.7; }
+
+    .btn-function { background-color: #a5a5a5; color: #000; }
+    .btn-operator { background-color: #ff9f0a; color: #fff; }
+    .btn-number   { background-color: #333335; color: #fff; }
+
+    .btn-zero {
+      grid-column: span 2;
+      border-radius: 34px;
+      width: 100%;
+      text-align: left;
+      padding-left: 26px;
+    }
+
+    .btn-equals { background-color: #ff9f0a; color: #fff; }
+
+    /* 기록 패널 */
+    .history {
+      background-color: #2c2c2e;
+      border-radius: 16px;
+      padding: 16px;
+      width: 220px;
+      max-height: 500px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-header h3 {
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .history-clear {
+      background: none;
+      border: none;
+      color: #ff9f0a;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 0;
+      width: auto;
+      height: auto;
+      padding: 0;
+    }
+
+    .history-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .history-item {
+      border-bottom: 1px solid #3a3a3c;
+      padding: 10px 4px;
+      cursor: pointer;
+      transition: background 0.1s;
+      border-radius: 8px;
+    }
+
+    .history-item:hover { background-color: #3a3a3c; }
+
+    .history-item .hist-expr {
+      font-size: 0.8rem;
+      color: #888;
+    }
+
+    .history-item .hist-result {
+      font-size: 1.2rem;
+      color: #fff;
+      text-align: right;
+    }
+
+    .history-empty {
+      color: #666;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .kbd-hint {
+      color: #555;
+      font-size: 0.75rem;
+      text-align: center;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- 계산기 -->
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-function" onclick="clearAll()">AC</button>
+      <button class="btn-function" onclick="toggleSign()">+/-</button>
+      <button class="btn-function" onclick="percent()">%</button>
+      <button class="btn-operator" onclick="setOperator('÷')">÷</button>
+
+      <button class="btn-number" onclick="appendNumber('7')">7</button>
+      <button class="btn-number" onclick="appendNumber('8')">8</button>
+      <button class="btn-number" onclick="appendNumber('9')">9</button>
+      <button class="btn-operator" onclick="setOperator('×')">×</button>
+
+      <button class="btn-number" onclick="appendNumber('4')">4</button>
+      <button class="btn-number" onclick="appendNumber('5')">5</button>
+      <button class="btn-number" onclick="appendNumber('6')">6</button>
+      <button class="btn-operator" onclick="setOperator('-')">−</button>
+
+      <button class="btn-number" onclick="appendNumber('1')">1</button>
+      <button class="btn-number" onclick="appendNumber('2')">2</button>
+      <button class="btn-number" onclick="appendNumber('3')">3</button>
+      <button class="btn-operator" onclick="setOperator('+')">+</button>
+
+      <button class="btn-number btn-zero" onclick="appendNumber('0')">0</button>
+      <button class="btn-number" onclick="appendDot()">.</button>
+      <button class="btn-operator btn-equals" onclick="calculate()">=</button>
+
+      <!-- 추가 기능 버튼 -->
+      <button class="btn-function" onclick="squareRoot()">√</button>
+      <button class="btn-function" onclick="backspace()">⌫</button>
+    </div>
+    <div class="kbd-hint">키보드로도 입력 가능해요</div>
+  </div>
+
+  <!-- 기록 패널 -->
+  <div class="history">
+    <div class="history-header">
+      <h3>계산 기록</h3>
+      <button class="history-clear" onclick="clearHistory()">전체 삭제</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="history-empty" id="historyEmpty">기록이 없어요</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let current = '0';
+  let previous = '';
+  let operator = '';
+  let shouldReset = false;
+  let historyData = [];
+
+  const resultEl = document.getElementById('result');
+  const expressionEl = document.getElementById('expression');
+  const historyList = document.getElementById('historyList');
+  const historyEmpty = document.getElementById('historyEmpty');
+
+  function updateDisplay() {
+    resultEl.textContent = current;
+  }
+
+  function appendNumber(num) {
+    if (shouldReset) { current = num; shouldReset = false; }
+    else current = current === '0' ? num : current + num;
+    updateDisplay();
+  }
+
+  function appendDot() {
+    if (shouldReset) { current = '0'; shouldReset = false; }
+    if (!current.includes('.')) current += '.';
+    updateDisplay();
+  }
+
+  function setOperator(op) {
+    if (operator && !shouldReset) calculate(true);
+    previous = current;
+    operator = op;
+    shouldReset = true;
+    expressionEl.textContent = previous + ' ' + operator;
+  }
+
+  function calculate(chained = false) {
+    if (!operator || !previous) return;
+    const a = parseFloat(previous);
+    const b = parseFloat(current);
+    let result;
+    if (operator === '+') result = a + b;
+    else if (operator === '-') result = a - b;
+    else if (operator === '×') result = a * b;
+    else if (operator === '÷') result = b !== 0 ? a / b : '오류';
+
+    const expr = previous + ' ' + operator + ' ' + current;
+    expressionEl.textContent = expr + ' =';
+
+    if (!chained) addHistory(expr, result.toString());
+
+    current = parseFloat(result.toFixed(10)).toString();
+    operator = '';
+    previous = '';
+    shouldReset = true;
+    updateDisplay();
+  }
+
+  function clearAll() {
+    current = '0'; previous = ''; operator = ''; shouldReset = false;
+    expressionEl.textContent = '';
+    updateDisplay();
+  }
+
+  function toggleSign() {
+    current = (parseFloat(current) * -1).toString();
+    updateDisplay();
+  }
+
+  function percent() {
+    current = (parseFloat(current) / 100).toString();
+    updateDisplay();
+  }
+
+  function squareRoot() {
+    const val = parseFloat(current);
+    if (val < 0) { current = '오류'; }
+    else {
+      const result = Math.sqrt(val);
+      addHistory('√' + current, parseFloat(result.toFixed(10)).toString());
+      current = parseFloat(result.toFixed(10)).toString();
+    }
+    shouldReset = true;
+    updateDisplay();
+  }
+
+  function backspace() {
+    if (shouldReset) return;
+    current = current.length > 1 ? current.slice(0, -1) : '0';
+    updateDisplay();
+  }
+
+  function addHistory(expr, result) {
+    historyData.unshift({ expr, result });
+    renderHistory();
+  }
+
+  function clearHistory() {
+    historyData = [];
+    renderHistory();
+  }
+
+  function renderHistory() {
+    historyList.innerHTML = '';
+    if (historyData.length === 0) {
+      historyList.innerHTML = '<div class="history-empty">기록이 없어요</div>';
+      return;
+    }
+    historyData.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = `<div class="hist-expr">${item.expr}</div><div class="hist-result">${item.result}</div>`;
+      div.onclick = () => { current = item.result; shouldReset = true; updateDisplay(); };
+      historyList.appendChild(div);
+    });
+  }
+
+  // 키보드 입력
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+    else if (e.key === '.') appendDot();
+    else if (e.key === '+') setOperator('+');
+    else if (e.key === '-') setOperator('-');
+    else if (e.key === '*') setOperator('×');
+    else if (e.key === '/') { e.preventDefault(); setOperator('÷'); }
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Backspace') backspace();
+    else if (e.key === 'Escape') clearAll();
+  });
+</script>
+
+</body>
+</html>
